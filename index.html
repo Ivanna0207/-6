@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Співвласник — Українська інвестиційна платформа реальних активів</title>
+    <!-- Tailwind CSS через CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#090D0C',
+                        cardBg: '#121F1C',
+                        borderCol: '#1E332E',
+                        accent: '#A3E635',
+                        accentHover: '#84CC16',
+                        secondary: '#F59E0B',
+                        darkGreen: '#0E1715'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js для інтерактивних графіків -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090D0C;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(18, 31, 28, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(30, 51, 46, 0.6);
+        }
+        .glass-card {
+            background: rgba(18, 31, 28, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 51, 46, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            border-color: rgba(163, 230, 53, 0.4);
+            box-shadow: 0 10px 30px -10px rgba(163, 230, 53, 0.15);
+        }
+        .glow-effect {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(163, 230, 53, 0.12) 0%, rgba(9, 13, 12, 0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090D0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E332E;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A3E635;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 5s ease-in-out infinite;
+        }
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-background text-gray-100 selection:bg-accent selection:text-background relative">
+
+    <!-- Page Loader -->
+    <div id="page-loader" class="fixed inset-0 z-50 bg-background flex flex-col items-center justify-center transition-opacity duration-500">
+        <div class="relative w-20 h-20 mb-4">
+            <div class="absolute inset-0 rounded-full border-2 border-borderCol"></div>
+            <div class="absolute inset-0 rounded-full border-2 border-accent border-t-transparent animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center font-bold text-accent text-xl">С</div>
+        </div>
+        <div class="text-xl font-bold tracking-wider text-accent mb-1">СПІВВЛАСНИК</div>
+        <p class="text-sm text-gray-400">Завантаження інвестиційної платформи...</p>
+    </div>
+
+    <!-- Background Glows -->
+    <div class="glow-effect top-0 left-1/4 animate-pulse-slow"></div>
+    <div class="glow-effect top-1/3 right-10 animate-pulse-slow" style="animation-delay: 2s;"></div>
+    <div class="glow-effect bottom-1/4 left-10 animate-pulse-slow" style="animation-delay: 1s;"></div>
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass border-b border-borderCol/60 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="w-10 h-10 rounded-xl bg-accent/10 border border-accent/30 flex items-center justify-center shadow-lg shadow-accent/10">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-accent"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
+                        СПІВВЛАСНИК <span class="text-xs px-2 py-0.5 rounded-full bg-accent/20 text-accent font-semibold">UA</span>
+                    </span>
+                    <span class="text-xs text-gray-400 font-medium">Інвестиції в реальні активи</span>
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                <a href="#funds" class="text-gray-300 hover:text-accent transition-colors">Фонди</a>
+                <a href="#calculator" class="text-gray-300 hover:text-accent transition-colors">Калькулятор</a>
+                <a href="#stats" class="text-gray-300 hover:text-accent transition-colors">Статистика</a>
+                <a href="#about" class="text-gray-300 hover:text-accent transition-colors">Про платформу</a>
+            </nav>
+
+            <!-- Actions & Balance -->
+            <div class="flex items-center space-x-4">
+                <div class="hidden sm:flex flex-col items-end px-3 py-1.5 rounded-xl bg-cardBg border border-borderCol">
+                    <span class="text-[10px] uppercase tracking-wider text-gray-400">Баланс демо</span>
+                    <span id="nav-balance" class="text-sm font-bold text-accent">50,000 ₴</span>
+                </div>
+                
+                <button onclick="openModal('cabinet-modal')" class="relative group px-4 py-2.5 rounded-xl bg-accent text-background font-semibold text-sm flex items-center space-x-2 hover:bg-accentHover transition-all shadow-lg shadow-accent/20 active:scale-95">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                    <span>Кабінет</span>
+                </button>
+
+                <button onclick="openModal('deposit-modal')" class="hidden lg:flex px-4 py-2.5 rounded-xl bg-cardBg border border-borderCol text-gray-200 hover:border-accent/50 font-semibold text-sm items-center space-x-2 transition-all">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-accent"></i>
+                    <span>Поповнити</span>
+                </button>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-xl bg-cardBg border border-borderCol text-gray-300 hover:text-accent">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-b border-borderCol px-6 py-4 space-y-4">
+            <a href="#funds" class="block text-gray-300 hover:text-accent transition-colors py-1" onclick="toggleMobileMenu()">Фонди</a>
+            <a href="#calculator" class="block text-gray-300 hover:text-accent transition-colors py-1" onclick="toggleMobileMenu()">Калькулятор</a>
+            <a href="#stats" class="block text-gray-300 hover:text-accent transition-colors py-1" onclick="toggleMobileMenu()">Статистика</a>
+            <a href="#about" class="block text-gray-300 hover:text-accent transition-colors py-1" onclick="toggleMobileMenu()">Про платформу</a>
+            <div class="pt-2 flex flex-col gap-2">
+                <button onclick="openModal('deposit-modal'); toggleMobileMenu();" class="w-full py-2 rounded-xl bg-accent text-background font-semibold text-sm flex items-center justify-center space-x-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Поповнити рахунок</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="relative z-10 pt-20">
+
+        <!-- 1. Hero Section -->
+        <section class="relative min-h-[90vh] flex items-center justify-center py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-8 text-center lg:text-left">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-semibold animate-pulse">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Нове покоління фінтех-інвестицій в Україні</span>
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-tight">
+                        Володій частиною <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-emerald-400 to-secondary">реального бізнесу</span> та активів
+                    </h1>
+                    
+                    <p class="text-lg sm:text-xl text-gray-300 max-w-2xl mx-auto lg:mx-0 font-normal">
+                        Інвестуйте від 1000 грн у комерційну нерухомість, сонячні станції, логистичні хаби та IT-стартапи з прогнозованою дохідністю до 24% річних.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#funds" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-accent text-background font-bold text-base flex items-center justify-center space-x-3 hover:bg-accentHover transition-all shadow-xl shadow-accent/25 group">
+                            <span>Обрати фонд</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        <button onclick="openModal('cabinet-modal')" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card text-gray-200 font-semibold text-base flex items-center justify-center space-x-3 hover:border-accent/50 transition-all">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-accent"></i>
+                            <span>Мій портфель</span>
+                        </button>
+                    </div>
+
+                    <!-- Quick Highlights -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-borderCol max-w-xl mx-auto lg:mx-0">
+                        <div>
+                            <div class="text-2xl font-black text-white">1,000 ₴</div>
+                            <div class="text-xs text-gray-400">Мін. поріг входу</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-accent">до 24%</div>
+                            <div class="text-xs text-gray-400">Річна дохідність</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-white">100%</div>
+                            <div class="text-xs text-gray-400">Юридичний захист</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Visual / Floating Card -->
+                <div class="lg:col-span-5 relative flex items-center justify-center">
+                    <div class="relative w-full max-w-md animate-float">
+                        <!-- Main Card -->
+                        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden border border-borderCol">
+                            <div class="absolute top-0 right-0 w-40 h-40 bg-accent/10 rounded-full blur-2xl pointer-events-none"></div>
+                            
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-secondary/10 border border-secondary/30 flex items-center justify-center text-secondary">
+                                        <i data-lucide="zap" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white text-lg">Solar Energy Fund</h3>
+                                        <span class="text-xs text-emerald-400 font-medium">Енергетика • Низький ризик</span>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-accent/20 text-accent font-bold text-xs">+22.5% річних</span>
+                            </div>
+
+                            <div class="space-y-4 mb-6">
+                                <div class="bg-cardBg/80 p-4 rounded-2xl border border-borderCol flex justify-between items-center">
+                                    <span class="text-sm text-gray-400">Капіталізація фонду</span>
+                                    <span class="font-bold text-white">48,200,000 ₴</span>
+                                </div>
+                                <div class="bg-cardBg/80 p-4 rounded-2xl border border-borderCol flex justify-between items-center">
+                                    <span class="text-sm text-gray-400">Інвесторів у проєкті</span>
+                                    <span class="font-bold text-white">1,420 осіб</span>
+                                </div>
+                                <div class="space-y-1.5">
+                                    <div class="flex justify-between text-xs">
+                                        <span class="text-gray-400">Заповненість пулу</span>
+                                        <span class="text-accent font-semibold">88%</span>
+                                    </div>
+                                    <div class="w-full h-2 bg-borderCol rounded-full overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-accent to-emerald-500 rounded-full w-[88%]"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="quickInvestModal(1)" class="w-full py-3.5 rounded-xl bg-accent text-background font-bold text-sm hover:bg-accentHover transition-all shadow-lg shadow-accent/20 flex items-center justify-center space-x-2">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                <span>Інвестувати в цей фонд</span>
+                            </button>
+                        </div>
+
+                        <!-- Floating badge 1 -->
+                        <div class="absolute -bottom-6 -left-6 glass-card px-5 py-3.5 rounded-2xl shadow-xl flex items-center space-x-3 border border-borderCol animate-bounce" style="animation-duration: 4s;">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-400">Щомісячні виплати</div>
+                                <div class="text-sm font-bold text-white">Дивіденди на картку</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Жива статистика (Live Stats) -->
+        <section id="stats" class="py-16 px-4 sm:px-6 lg:px-8 border-y border-borderCol/60 bg-cardBg/30">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 rounded-2xl relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm text-gray-400 font-medium">Активи під управлінням</span>
+                            <div class="p-2.5 rounded-xl bg-accent/10 text-accent">
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-white mb-1" id="stat-aum">348.5 млн ₴</div>
+                        <div class="text-xs text-emerald-400 flex items-center gap-1 font-semibold">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +18.4% за квартал
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm text-gray-400 font-medium">Активні інвестори</span>
+                            <div class="p-2.5 rounded-xl bg-secondary/10 text-secondary">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-white mb-1" id="stat-investors">12,840</div>
+                        <div class="text-xs text-emerald-400 flex items-center gap-1 font-semibold">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> +450 цього місяця
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm text-gray-400 font-medium">Виплачені дивіденди</span>
+                            <div class="p-2.5 rounded-xl bg-accent/10 text-accent">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-white mb-1" id="stat-dividends">64.2 млн ₴</div>
+                        <div class="text-xs text-emerald-400 flex items-center gap-1 font-semibold">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i> Вчасно 100% виплат
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-sm text-gray-400 font-medium">Середня дохідність</span>
+                            <div class="p-2.5 rounded-xl bg-secondary/10 text-secondary">
+                                <i data-lucide="percent" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-black text-accent mb-1" id="stat-yield">19.8%</div>
+                        <div class="text-xs text-gray-400 flex items-center gap-1">
+                            Щорічно з урахуванням реінвестування
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 & 4. Каталог фондів з пошуком та фільтрацією -->
+        <section id="funds" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-semibold mb-3">
+                        <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+                        <span>Каталог активів</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Інвестиційні фонди</h2>
+                    <p class="text-gray-400 mt-2 max-w-xl">Обирайте перевірені сектори економіки з юридичним оформленням права власності на кожен актив.</p>
+                </div>
+
+                <!-- Фільтри та пошук -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                        <input type="text" id="search-input" placeholder="Пошук фонду..." oninput="filterFunds()" class="pl-10 pr-4 py-2.5 rounded-xl bg-cardBg border border-borderCol text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accent w-full sm:w-64 transition-all">
+                    </div>
+
+                    <select id="category-filter" onchange="filterFunds()" class="px-4 py-2.5 rounded-xl bg-cardBg border border-borderCol text-sm text-gray-200 focus:outline-none focus:border-accent transition-all cursor-pointer">
+                        <option value="all">Усі категорії</option>
+                        <option value="Нерухомість">Нерухомість</option>
+                        <option value="Енергетика">Енергетика</option>
+                        <option value="Технології">Технології</option>
+                    </select>
+
+                    <select id="sort-filter" onchange="filterFunds()" class="px-4 py-2.5 rounded-xl bg-cardBg border border-borderCol text-sm text-gray-200 focus:outline-none focus:border-accent transition-all cursor-pointer">
+                        <option value="default">Сортування за замовчуванням</option>
+                        <option value="yield-desc">Дохідність: від високої</option>
+                        <option value="yield-asc">Дохідність: від низької</option>
+                        <option value="risk-asc">Ризик: від низького</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Сітка карток фондів -->
+            <div id="funds-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Динамічно заповнюється скриптом (мінімум 10 фондів) -->
+            </div>
+        </section>
+
+        <!-- 5. Інтерактивний калькулятор прибутку -->
+        <section id="calculator" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="glass-card rounded-3xl p-8 lg:p-12 border border-borderCol relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="max-w-3xl mb-12">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-semibold mb-3">
+                        <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                        <span>Фінансове планування</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Калькулятор складного відсотка</h2>
+                    <p class="text-gray-400 mt-2">Розрахуйте прогнозований прибуток від інвестицій у реальні активи з урахуванням щомісячної капіталізації.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <!-- Inputs Form -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-semibold text-gray-300">Сума інвестиції (₴)</label>
+                                <span id="calc-amount-val" class="font-bold text-accent text-lg">100,000 ₴</span>
+                            </div>
+                            <input type="range" id="calc-amount" min="1000" max="5000000" step="1000" value="100000" oninput="updateCalculator()" class="w-full accent-accent bg-borderCol h-2 rounded-lg cursor-pointer">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>1,000 ₴</span>
+                                <span>5,000,000 ₴</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-sm font-semibold text-gray-300">Строк інвестування (років)</label>
+                                <span id="calc-years-val" class="font-bold text-accent text-lg">3 роки</span>
+                            </div>
+                            <input type="range" id="calc-years" min="1" max="10" step="1" value="3" oninput="updateCalculator()" class="w-full accent-accent bg-borderCol h-2 rounded-lg cursor-pointer">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>1 рік</span>
+                                <span>10 років</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-300 mb-2">Очікувана річна дохідність (%)</label>
+                            <select id="calc-fund-select" onchange="updateCalculatorFromSelect()" class="w-full px-4 py-3 rounded-xl bg-cardBg border border-borderCol text-sm text-white focus:outline-none focus:border-accent cursor-pointer">
+                                <option value="22.5">Solar Energy Fund (22.5% річних)</option>
+                                <option value="24.0">AI Growth Fund (24.0% річних)</option>
+                                <option value="18.5">Retail Fund (18.5% річних)</option>
+                                <option value="20.0">Logistics Park Fund (20.0% річних)</option>
+                                <option value="21.5">Green Energy Fund (21.5% річних)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-cardBg border border-borderCol">
+                            <div>
+                                <span class="text-sm font-semibold text-white block">Реінвестування дивідендів</span>
+                                <span class="text-xs text-gray-400">Складний відсоток (збільшення капіталу)</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="calc-reinvest" checked onchange="updateCalculator()" class="sr-only peer">
+                                <div class="w-11 h-6 bg-borderCol peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-accent"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Results & Chart Display -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-5 rounded-2xl bg-cardBg/90 border border-borderCol">
+                                <span class="text-xs text-gray-400 block mb-1">Загальний капітал</span>
+                                <span id="res-total" class="text-2xl font-black text-white">184,200 ₴</span>
+                            </div>
+                            <div class="p-5 rounded-2xl bg-cardBg/90 border border-borderCol">
+                                <span class="text-xs text-gray-400 block mb-1">Чистий прибуток</span>
+                                <span id="res-profit" class="text-2xl font-black text-accent">+84,200 ₴</span>
+                            </div>
+                            <div class="p-5 rounded-2xl bg-cardBg/90 border border-borderCol">
+                                <span class="text-xs text-gray-400 block mb-1">Щомісячний дохід</span>
+                                <span id="res-monthly" class="text-2xl font-black text-secondary">3,450 ₴</span>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Chart Container -->
+                        <div class="p-6 rounded-2xl bg-cardBg/80 border border-borderCol relative h-72">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Про платформу (About Section) -->
+        <section id="about" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-borderCol/60">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-semibold">
+                        <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                        <span>Надійність та безпека</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Чому інвестори обирають «Співвласник»?</h2>
+                    <p class="text-gray-300 leading-relaxed">
+                        Ми руйнуємо бар'єри входу в класичний бізнес та велику нерухомість. Завдяки токенізації та сучасним юридичним механізмам колективного інвестування, кожен українець може стати співвласником стратегічних об'єктів країни.
+                    </p>
+                    <div class="space-y-4 pt-2">
+                        <div class="flex items-start space-x-4">
+                            <div class="p-2 rounded-xl bg-accent/10 text-accent mt-1">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Юридична прозорість</h4>
+                                <p class="text-sm text-gray-400">Кожна угода оформлюється згідно з законодавством України через корпоративні фонди та договори інвестування.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="p-2 rounded-xl bg-accent/10 text-accent mt-1">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Реальні генератори доходу</h4>
+                                <p class="text-sm text-gray-400">Жодних віртуальних схем — лише операційна діяльність торгових центрів, сонячних станцій та логістики.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="p-2 rounded-xl bg-accent/10 text-accent mt-1">
+                                <i data-lucide="check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Ліквідність та вторинний ринок</h4>
+                                <p class="text-sm text-gray-400">Можливість продати частку інвестиції в будь-який момент через вбудований внутрішній маркетплейс.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-6 relative">
+                    <div class="glass-card rounded-3xl p-8 border border-borderCol space-y-6 relative overflow-hidden">
+                        <div class="absolute -bottom-10 -right-10 w-48 h-48 bg-secondary/10 rounded-full blur-2xl"></div>
+                        <h3 class="text-2xl font-black text-white">Стандарти безпеки рівня банків</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-cardBg border border-borderCol">
+                                <i data-lucide="lock" class="w-8 h-8 text-accent mb-2"></i>
+                                <div class="font-bold text-white text-sm">SSL шифрування</div>
+                                <div class="text-xs text-gray-400">Захист даних 256-bit</div>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-cardBg border border-borderCol">
+                                <i data-lucide="file-text" class="w-8 h-8 text-secondary mb-2"></i>
+                                <div class="font-bold text-white text-sm">Аудит активів</div>
+                                <div class="text-xs text-gray-400">Щоквартальні звіти</div>
+                            </div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-accent/10 border border-accent/20 flex items-center space-x-3">
+                            <i data-lucide="award" class="w-6 h-6 text-accent flex-shrink-0"></i>
+                            <div class="text-xs text-gray-300">
+                                Усі компанії-партнери проходють ретельну юридичну перевірку комплаєнс-офіцерами платформи.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-borderCol/60 bg-cardBg/40 py-16 px-4 sm:px-6 lg:px-8 mt-20 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+            <div class="space-y-4 md:col-span-1">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-accent/10 border border-accent/30 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-accent"></i>
+                    </div>
+                    <span class="text-lg font-black text-white">СПІВВЛАСНИК</span>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed">
+                    Перша українська фінтех-платформа колективного інвестування в реальні сектори економіки з демократичним порогом входження.
+                </p>
+                <div class="flex space-x-3 pt-2">
+                    <a href="#" class="w-9 h-9 rounded-xl bg-cardBg border border-borderCol flex items-center justify-center text-gray-300 hover:text-accent hover:border-accent transition-all"><i data-lucide="send" class="w-4 h-4"></i></a>
+                    <a href="#" class="w-9 h-9 rounded-xl bg-cardBg border border-borderCol flex items-center justify-center text-gray-300 hover:text-accent hover:border-accent transition-all"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+                    <a href="#" class="w-9 h-9 rounded-xl bg-cardBg border border-borderCol flex items-center justify-center text-gray-300 hover:text-accent hover:border-accent transition-all"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-white text-sm mb-4">Фонди та активи</h4>
+                <ul class="space-y-2.5 text-xs text-gray-400">
+                    <li><a href="#funds" class="hover:text-accent transition-colors">Нерухомість та Retail</a></li>
+                    <li><a href="#funds" class="hover:text-accent transition-colors">Сонячна та зелена енергетика</a></li>
+                    <li><a href="#funds" class="hover:text-accent transition-colors">AI & Tech стартапи</a></li>
+                    <li><a href="#funds" class="hover:text-accent transition-colors">Логістичні комплекси</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-white text-sm mb-4">Платформа</h4>
+                <ul class="space-y-2.5 text-xs text-gray-400">
+                    <li><a href="#calculator" class="hover:text-accent transition-colors">Калькулятор прибутку</a></li>
+                    <li><a href="#stats" class="hover:text-accent transition-colors">Жива статистика</a></li>
+                    <li><a href="#" onclick="openModal('cabinet-modal'); return false;" class="hover:text-accent transition-colors">Особистий кабінет</a></li>
+                    <li><a href="#about" class="hover:text-accent transition-colors">Безпека та гарантії</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-white text-sm mb-4">Контакти</h4>
+                <ul class="space-y-2.5 text-xs text-gray-400">
+                    <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-accent"></i> вул. Хрещатик, 25, Київ, Україна</li>
+                    <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-accent"></i> support@spivvlasnyk.ua</li>
+                    <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-accent"></i> 0 800 33-55-22 (безкоштовно)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto pt-8 border-t border-borderCol/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+            <p>© 2026 ТОВ «Фінтех Платформа Співвласник». Усі права захищені.</p>
+            <p class="max-w-xl text-center md:text-right">
+                Попередження про ризики: Інвестиції в реальні активи пов'язані з ризиком втрати частини або всіх коштів. Минулі результати не гарантують майбутню дохідність.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== МОДАЛЬНІ ВІКНА ==================== -->
+
+    <!-- 1. Модальне вікно Кабінету інвестора -->
+    <div id="cabinet-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card rounded-3xl max-w-4xl w-full p-6 sm:p-8 border border-borderCol relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('cabinet-modal')" class="absolute top-6 right-6 p-2 rounded-xl bg-cardBg border border-borderCol text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-4 mb-8">
+                <div class="w-14 h-14 rounded-2xl bg-accent/20 border border-accent/40 flex items-center justify-center text-accent font-black text-2xl">
+                    УІ
+                </div>
+                <div>
+                    <h3 class="text-2xl font-black text-white">Особистий кабінет інвестора</h3>
+                    <p class="text-xs text-gray-400">Демо-акаунт • Статус: Активний інвестор</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="p-5 rounded-2xl bg-cardBg border border-borderCol">
+                    <span class="text-xs text-gray-400 block mb-1">Доступний баланс</span>
+                    <span id="cabinet-balance" class="text-2xl font-black text-accent">50,000 ₴</span>
+                    <button onclick="openModal('deposit-modal'); closeModal('cabinet-modal');" class="mt-3 text-xs text-accent font-semibold hover:underline flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Поповнити рахунок
+                    </button>
+                </div>
+                <div class="p-5 rounded-2xl bg-cardBg border border-borderCol">
+                    <span class="text-xs text-gray-400 block mb-1">Вартість портфеля</span>
+                    <span id="cabinet-portfolio-value" class="text-2xl font-black text-white">0 ₴</span>
+                    <span id="cabinet-profit-badge" class="text-xs text-emerald-400 font-semibold mt-1 block">+0 ₴ (0%)</span>
+                </div>
+                <div class="p-5 rounded-2xl bg-cardBg border border-borderCol">
+                    <span class="text-xs text-gray-400 block mb-1">Отримані дивіденди</span>
+                    <span id="cabinet-dividends" class="text-2xl font-black text-secondary">0 ₴</span>
+                    <span class="text-xs text-gray-400 mt-1 block">Щомісячно виплачено</span>
+                </div>
+            </div>
+
+            <!-- Tabs in Cabinet -->
+            <div class="flex border-b border-borderCol mb-6 space-x-6 text-sm font-semibold">
+                <button onclick="switchCabinetTab('portfolio')" id="tab-btn-portfolio" class="pb-3 border-b-2 border-accent text-accent transition-all">Мій портфель активів</button>
+                <button onclick="switchCabinetTab('history')" id="tab-btn-history" class="pb-3 border-b-2 border-transparent text-gray-400 hover:text-white transition-all">Історія операцій</button>
+            </div>
+
+            <!-- Tab 1: Portfolio List -->
+            <div id="cabinet-tab-portfolio" class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <h4 class="font-bold text-white text-base">Придбані частки фондів</h4>
+                    <button onclick="exportPortfolioJSON()" class="px-3.5 py-2 rounded-xl bg-cardBg border border-borderCol text-xs text-gray-300 hover:text-accent flex items-center space-x-1.5 transition-all">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Експорт в JSON</span>
+                    </button>
+                </div>
+                <div id="user-portfolio-list" class="space-y-3">
+                    <!-- Заповнюється JS -->
+                </div>
+            </div>
+
+            <!-- Tab 2: History -->
+            <div id="cabinet-tab-history" class="space-y-3 hidden">
+                <h4 class="font-bold text-white text-base mb-2">Журнал транзакцій</h4>
+                <div id="user-history-list" class="space-y-2">
+                    <!-- Заповнюється JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Модальне вікно Поповнення балансу -->
+    <div id="deposit-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 border border-borderCol relative">
+            <button onclick="closeModal('deposit-modal')" class="absolute top-6 right-6 p-2 rounded-xl bg-cardBg border border-borderCol text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/30 flex items-center justify-center text-accent">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-white">Поповнення балансу</h3>
+                    <p class="text-xs text-gray-400">Демо-рахунок платформи «Співвласник»</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">Сума поповнення (₴)</label>
+                    <input type="number" id="deposit-amount" value="10000" min="1000" step="1000" class="w-full px-4 py-3 rounded-xl bg-cardBg border border-borderCol text-white text-lg font-bold focus:outline-none focus:border-accent">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setDeposit(5000)" class="py-2.5 rounded-xl bg-cardBg border border-borderCol text-xs font-semibold text-gray-300 hover:border-accent">+5,000 ₴</button>
+                    <button onclick="setDeposit(25000)" class="py-2.5 rounded-xl bg-cardBg border border-borderCol text-xs font-semibold text-gray-300 hover:border-accent">+25,000 ₴</button>
+                    <button onclick="setDeposit(100000)" class="py-2.5 rounded-xl bg-cardBg border border-borderCol text-xs font-semibold text-gray-300 hover:border-accent">+100,000 ₴</button>
+                </div>
+
+                <button onclick="handleDeposit()" class="w-full py-4 rounded-xl bg-accent text-background font-bold text-sm hover:bg-accentHover transition-all shadow-lg shadow-accent/20 mt-4 flex items-center justify-center space-x-2">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    <span>Поповнити миттєво</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Модальне вікно Купівлі активу -->
+    <div id="invest-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-borderCol relative">
+            <button onclick="closeModal('invest-modal')" class="absolute top-6 right-6 p-2 rounded-xl bg-cardBg border border-borderCol text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-accent/10 border border-accent/30 flex items-center justify-center text-accent" id="invest-modal-icon">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-white" id="invest-modal-title">Інвестування у фонд</h3>
+                    <p class="text-xs text-gray-400" id="invest-modal-subtitle">Придбання часток реального активу</p>
+                </div>
+            </div>
+
+            <input type="hidden" id="invest-fund-id">
+
+            <div class="space-y-4 mb-6">
+                <div class="p-4 rounded-2xl bg-cardBg border border-borderCol space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Мінімальна інвестиція:</span>
+                        <span id="invest-modal-min" class="font-bold text-white">1,000 ₴</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Річна дохідність:</span>
+                        <span id="invest-modal-yield" class="font-bold text-accent">20%</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Доступно на балансі:</span>
+                        <span id="invest-modal-balance" class="font-bold text-secondary">50,000 ₴</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-300 mb-2">Сума інвестиції (₴)</label>
+                    <input type="number" id="invest-amount-input" value="5000" min="1000" step="500" class="w-full px-4 py-3 rounded-xl bg-cardBg border border-borderCol text-white text-lg font-bold focus:outline-none focus:border-accent">
+                </div>
+            </div>
+
+            <button onclick="confirmInvestment()" class="w-full py-4 rounded-xl bg-accent text-background font-bold text-sm hover:bg-accentHover transition-all shadow-lg shadow-accent/20 flex items-center justify-center space-x-2">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <span>Підтвердити інвестицію</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. Модальне вікно Продажу активу -->
+    <div id="sell-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 border border-borderCol relative">
+            <button onclick="closeModal('sell-modal')" class="absolute top-6 right-6 p-2 rounded-xl bg-cardBg border border-borderCol text-gray-400 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center space-x-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-secondary/10 border border-secondary/30 flex items-center justify-center text-secondary">
+                    <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-white">Продаж часток фонду</h3>
+                    <p class="text-xs text-gray-400" id="sell-fund-name">Назва активу</p>
+                </div>
+            </div>
+
+            <input type="hidden" id="sell-portfolio-index">
+
+            <div class="space-y-4 mb-6">
+                <div class="p-4 rounded-2xl bg-cardBg border border-borderCol space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Інвестовано сума:</span>
+                        <span id="sell-invested-sum" class="font-bold text-white">0 ₴</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-400">Поточна вартість:</span>
+                        <span id="sell-current-sum" class="font-bold text-accent">0 ₴</span>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400">При продажу кошти разом із нарахованим прибутком миттєво зараховуються на ваш основний баланс платформи.</p>
+            </div>
+
+            <button onclick="confirmSell()" class="w-full py-4 rounded-xl bg-secondary text-background font-bold text-sm hover:opacity-90 transition-all shadow-lg shadow-secondary/25 flex items-center justify-center space-x-2">
+                <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                <span>Продати частку та вивести кошти</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-3 pointer-events-none"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Демо-дані та стан платформи
+        const fundsData = [
+            {
+                id: 1,
+                name: "Retail Fund",
+                category: "Нерухомість",
+                description: "Мережа комерційних приміщень під супермаркети та аптеки у спальних районах великих міст.",
+                yield: 18.5,
+                minInvestment: 1000,
+                risk: "Низький",
+                riskScore: 1,
+                image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80",
+                aum: "42.5 млн ₴"
+            },
+            {
+                id: 2,
+                name: "Shopping Center Fund",
+                category: "Нерухомість",
+                description: "Частка в оренді сучасних торгово-розважальних центрів з постійним потоком покупців.",
+                yield: 19.2,
+                minInvestment: 5000,
+                risk: "Помірний",
+                riskScore: 2,
+                image: "https://images.unsplash.com/photo-1519567241046-7f570eee3ce6?auto=format&fit=crop&w=600&q=80",
+                aum: "89.0 млн ₴"
+            },
+            {
+                id: 3,
+                name: "Commercial Offices Fund",
+                category: "Нерухомість",
+                description: "Преміальні бізнес-центри класу А з довгостроковими договорами оренди з IT-компаніями.",
+                yield: 20.0,
+                minInvestment: 10000,
+                risk: "Помірний",
+                riskScore: 2,
+                image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=600&q=80",
+                aum: "120.4 млн ₴"
+            },
+            {
+                id: 4,
+                name: "Logistics Park Fund",
+                category: "Нерухомість",
+                description: "Сучасні сухі та холодильні склади класу А поруч з головними транспортними магістралями.",
+                yield: 21.0,
+                minInvestment: 5000,
+                risk: "Низький",
+                riskScore: 1,
+                image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80",
+                aum: "76.8 млн ₴"
+            },
+            {
+                id: 5,
+                name: "Solar Energy Fund",
+                category: "Енергетика",
+                description: "Промислові сонячні електростанції з гарантованим державним «зеленим» тарифом.",
+                yield: 22.5,
+                minInvestment: 2000,
+                risk: "Низький",
+                riskScore: 1,
+                image: "https://images.unsplash.com/photo-1509391365360-e224cf3f0e5f?auto=format&fit=crop&w=600&q=80",
+                aum: "48.2 млн ₴"
+            },
+            {
+                id: 6,
+                name: "Green Energy Fund",
+                category: "Енергетика",
+                description: "Комбінований фонд вітрової та сонячної генерації енергії для промислових підприємств.",
+                yield: 21.5,
+                minInvestment: 3000,
+                risk: "Помірний",
+                riskScore: 2,
+                image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=600&q=80",
+                aum: "62.0 млн ₴"
+            },
+            {
+                id: 7,
+                name: "Energy Independence Fund",
+                category: "Енергетика",
+                description: "Інвестиції в автономні міні-ТЕЦ, акумуляторні енергоохоронні системи та генерацію для бізнесу.",
+                yield: 23.0,
+                minInvestment: 5000,
+                risk: "Помірний",
+                riskScore: 2,
+                image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=600&q=80",
+                aum: "39.5 млн ₴"
+            },
+            {
+                id: 8,
+                name: "AI Growth Fund",
+                category: "Технології",
+                description: "Фінансування українських та міжнародних компаній, що розробляють рішення на базі штучного інтелекту.",
+                yield: 24.0,
+                minInvestment: 1000,
+                risk: "Високий",
+                riskScore: 3,
+                image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80",
+                aum: "28.4 млн ₴"
+            },
+            {
+                id: 9,
+                name: "Tech Startup Fund",
+                category: "Технології",
+                description: "Пул венчурних інвестицій у SaaS стартапи на стадії масштабування та глобальної експансії.",
+                yield: 23.5,
+                minInvestment: 2000,
+                risk: "Високий",
+                riskScore: 3,
+                image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80",
+                aum: "31.0 млн ₴"
+            },
+            {
+                id: 10,
+                name: "Digital Infrastructure Fund",
+                category: "Технології",
+                description: "Дата-центри, обладнання для хмарних сервісів та магістральні оптичні мережі зв'язку.",
+                yield: 19.8,
+                minInvestment: 5000,
+                risk: "Низький",
+                riskScore: 1,
+                image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80",
+                aum: "54.6 млн ₴"
+            }
+        ];
+
+        // Стану додатку у localStorage
+        let appState = JSON.parse(localStorage.getItem('spivvlasnyk_state')) || {
+            balance: 50000,
+            portfolio: [],
+            history: [
+                { id: 1, type: 'deposit', amount: 50000, date: '03.12.2026, 11:00', title: 'Початковий бонусний баланс' }
+            ]
+        };
+
+        let growthChartInstance = null;
+
+        // Ініціалізація при завантаженні сторінки
+        window.addEventListener('DOMContentLoaded', () => {
+            // Приховування сторінки завантаження
+            setTimeout(() => {
+                const loader = document.getElementById('page-loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.display = 'none', 500);
+            }, 600);
+
+            lucide.createIcons();
+            renderFunds(fundsData);
+            updateAllUI();
+            initCalculatorChart();
+
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const menu = document.getElementById('mobile-menu');
+                menu.classList.toggle('hidden');
+            });
+        });
+
+        // Збереження стану
+        function saveState() {
+            localStorage.setItem('spivvlasnyk_state', JSON.stringify(appState));
+            updateAllUI();
+        }
+
+        // Оновлення інтерфейсу
+        function updateAllUI() {
+            const formattedBalance = appState.balance.toLocaleString('uk-UA') + ' ₴';
+            document.getElementById('nav-balance').textContent = formattedBalance;
+            document.getElementById('cabinet-balance').textContent = formattedBalance;
+            document.getElementById('invest-modal-balance').textContent = formattedBalance;
+
+            // Розрахунок портфеля
+            let portfolioValue = 0;
+            appState.portfolio.forEach(item => {
+                portfolioValue += item.currentValue;
+            });
+
+            document.getElementById('cabinet-portfolio-value').textContent = portfolioValue.toLocaleString('uk-UA') + ' ₴';
+
+            renderPortfolioList();
+            renderHistoryList();
+        }
+
+        // Рендеринг фондів у каталозі
+        function renderFunds(data) {
+            const grid = document.getElementById('funds-grid');
+            grid.innerHTML = '';
+
+            if (data.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400">Нічого не знайдено за вашим запитом.</div>`;
+                return;
+            }
+
+            data.forEach(fund => {
+                let riskColor = 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+                if (fund.risk === 'Помірний') riskColor = 'text-secondary bg-secondary/10 border-secondary/30';
+                if (fund.risk === 'Високий') riskColor = 'text-rose-400 bg-rose-500/10 border-rose-500/30';
+
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-3xl overflow-hidden flex flex-col justify-between border border-borderCol hover:border-accent/50 transition-all duration-300 group';
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="${fund.image}" alt="${fund.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg via-transparent to-transparent"></div>
+                            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-cardBg/80 backdrop-blur-md text-xs font-semibold text-white border border-borderCol">
+                                ${fund.category}
+                            </span>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full ${riskColor} text-xs font-semibold border">
+                                Ризик: ${fund.risk}
+                            </span>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-accent transition-colors">${fund.name}</h3>
+                            <p class="text-xs text-gray-400 line-clamp-2 mb-4">${fund.description}</p>
+                            
+                            <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-cardBg border border-borderCol mb-4">
+                                <div>
+                                    <span class="text-[10px] text-gray-400 block uppercase">Річна дохідність</span>
+                                    <span class="text-lg font-black text-accent">+${fund.yield}%</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-gray-400 block uppercase">Мін. інвестиція</span>
+                                    <span class="text-sm font-bold text-white">${fund.minInvestment.toLocaleString('uk-UA')} ₴</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 pb-6 pt-0">
+                        <button onclick="openInvestModal(${fund.id})" class="w-full py-3 rounded-xl bg-accent text-background font-bold text-sm hover:bg-accentHover transition-all shadow-lg shadow-accent/20 flex items-center justify-center space-x-2">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            <span>Інвестувати</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Пошук та фільтрація
+        function filterFunds() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            const sort = document.getElementById('sort-filter').value;
+
+            let filtered = fundsData.filter(fund => {
+                const matchesQuery = fund.name.toLowerCase().includes(query) || fund.description.toLowerCase().includes(query);
+                const matchesCategory = category === 'all' || fund.category === category;
+                return matchesQuery && matchesCategory;
+            });
+
+            if (sort === 'yield-desc') {
+                filtered.sort((a, b) => b.yield - a.yield);
+            } else if (sort === 'yield-asc') {
+                filtered.sort((a, b) => a.yield - b.yield);
+            } else if (sort === 'risk-asc') {
+                filtered.sort((a, b) => a.riskScore - b.riskScore);
+            }
+
+            renderFunds(filtered);
+        }
+
+        // Модальні вікна
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            if (modalId === 'cabinet-modal') {
+                updateAllUI();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // Швидке інвестування з Hero
+        function quickInvestModal(fundId) {
+            openInvestModal(fundId);
+        }
+
+        // Відкрити вікно інвестування для фонду
+        function openInvestModal(fundId) {
+            const fund = fundsData.find(f => f.id === fundId);
+            if (!fund) return;
+
+            document.getElementById('invest-fund-id').value = fund.id;
+            document.getElementById('invest-modal-title').textContent = fund.name;
+            document.getElementById('invest-modal-subtitle').textContent = fund.category + ' • ' + fund.description.substring(0, 40) + '...';
+            document.getElementById('invest-modal-min').textContent = fund.minInvestment.toLocaleString('uk-UA') + ' ₴';
+            document.getElementById('invest-modal-yield').textContent = fund.yield + '% річних';
+            document.getElementById('invest-amount-input').value = fund.minInvestment;
+
+            openModal('invest-modal');
+        }
+
+        // Підтвердження інвестиції
+        function confirmInvestment() {
+            const fundId = parseInt(document.getElementById('invest-fund-id').value);
+            const amount = parseFloat(document.getElementById('invest-amount-input').value);
+            const fund = fundsData.find(f => f.id === fundId);
+
+            if (!fund) return;
+
+            if (amount < fund.minInvestment) {
+                showToast(`Мінімальна сума для цього фонду: ${fund.minInvestment.toLocaleString('uk-UA')} ₴`, 'error');
+                return;
+            }
+
+            if (amount > appState.balance) {
+                showToast('Недостатньо коштів на балансі! Будь ласка, поповніть рахунок.', 'error');
+                return;
+            }
+
+            // Списування та додавання в портфель
+            appState.balance -= amount;
+            
+            const existingPortfolioItem = appState.portfolio.find(p => p.fundId === fundId);
+            if (existingPortfolioItem) {
+                existingPortfolioItem.investedAmount += amount;
+                existingPortfolioItem.currentValue += amount;
+            } else {
+                appState.portfolio.push({
+                    id: Date.now(),
+                    fundId: fund.id,
+                    name: fund.name,
+                    category: fund.category,
+                    investedAmount: amount,
+                    currentValue: amount,
+                    yield: fund.yield,
+                    date: new Date().toLocaleDateString('uk-UA')
+                });
+            }
+
+            // Додавання в історію
+            appState.history.unshift({
+                id: Date.now(),
+                type: 'invest',
+                amount: amount,
+                date: new Date().toLocaleString('uk-UA'),
+                title: `Інвестиція у фонд ${fund.name}`
+            });
+
+            saveState();
+            closeModal('invest-modal');
+            showToast(`Успішно інвестовано ${amount.toLocaleString('uk-UA')} ₴ у ${fund.name}!`, 'success');
+        }
+
+        // Поповнення балансу
+        function setDeposit(amount) {
+            document.getElementById('deposit-amount').value = amount;
+        }
+
+        function handleDeposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast('Введіть коректну суму поповнення', 'error');
+                return;
+            }
+
+            appState.balance += amount;
+            appState.history.unshift({
+                id: Date.now(),
+                type: 'deposit',
+                amount: amount,
+                date: new Date().toLocaleString('uk-UA'),
+                title: 'Поповнення демонстраційного рахунку'
+            });
+
+            saveState();
+            closeModal('deposit-modal');
+            showToast(`Рахунок успішно поповнено на ${amount.toLocaleString('uk-UA')} ₴!`, 'success');
+        }
+
+        // Вікно продажу активу
+        function openSellModal(portfolioIndex) {
+            const item = appState.portfolio[portfolioIndex];
+            if (!item) return;
+
+            // Змоделюємо невеликий приріст поточної вартості
+            const simulatedCurrent = Math.round(item.investedAmount * (1 + (item.yield / 100) * 0.25));
+
+            document.getElementById('sell-portfolio-index').value = portfolioIndex;
+            document.getElementById('sell-fund-name').textContent = item.name;
+            document.getElementById('sell-invested-sum').textContent = item.investedAmount.toLocaleString('uk-UA') + ' ₴';
+            document.getElementById('sell-current-sum').textContent = simulatedCurrent.toLocaleString('uk-UA') + ' ₴';
+
+            openModal('sell-modal');
+        }
+
+        function confirmSell() {
+            const index = parseInt(document.getElementById('sell-portfolio-index').value);
+            const item = appState.portfolio[index];
+            if (!item) return;
+
+            const payout = Math.round(item.investedAmount * (1 + (item.yield / 100) * 0.25));
+            appState.balance += payout;
+
+            appState.history.unshift({
+                id: Date.now(),
+                type: 'sell',
+                amount: payout,
+                date: new Date().toLocaleString('uk-UA'),
+                title: `Продаж часток фонду ${item.name}`
+            });
+
+            appState.portfolio.splice(index, 1);
+            saveState();
+            closeModal('sell-modal');
+            showToast(`Актив продано. На баланс зараховано ${payout.toLocaleString('uk-UA')} ₴!`, 'success');
+        }
+
+        // Перемикання табів в кабінеті
+        function switchCabinetTab(tabName) {
+            const portfolioTab = document.getElementById('cabinet-tab-portfolio');
+            const historyTab = document.getElementById('cabinet-tab-history');
+            const portfolioBtn = document.getElementById('tab-btn-portfolio');
+            const historyBtn = document.getElementById('tab-btn-history');
+
+            if (tabName === 'portfolio') {
+                portfolioTab.classList.remove('hidden');
+                historyTab.classList.add('hidden');
+                portfolioBtn.className = 'pb-3 border-b-2 border-accent text-accent transition-all';
+                historyBtn.className = 'pb-3 border-b-2 border-transparent text-gray-400 hover:text-white transition-all';
+            } else {
+                portfolioTab.classList.add('hidden');
+                historyTab.classList.remove('hidden');
+                historyBtn.className = 'pb-3 border-b-2 border-accent text-accent transition-all';
+                portfolioBtn.className = 'pb-3 border-b-2 border-transparent text-gray-400 hover:text-white transition-all';
+            }
+        }
+
+        // Рендер портфеля в кабінеті
+        function renderPortfolioList() {
+            const container = document.getElementById('user-portfolio-list');
+            container.innerHTML = '';
+
+            if (appState.portfolio.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-cardBg rounded-2xl border border-borderCol">
+                        <i data-lucide="briefcase" class="w-10 h-10 text-gray-500 mx-auto mb-3"></i>
+                        <p class="text-sm text-gray-400 mb-2">У вас поки немає активних інвестицій у портфелі.</p>
+                        <button onclick="closeModal('cabinet-modal'); window.location.href='#funds';" class="text-xs text-accent font-bold hover:underline">Обрати фонд з каталогу →</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            appState.portfolio.forEach((item, index) => {
+                const profit = Math.round(item.investedName || item.investedAmount * (item.yield / 100) * 0.25);
+                const el = document.createElement('div');
+                el.className = 'p-4 rounded-2xl bg-cardBg border border-borderCol flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4';
+                el.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <h5 class="font-bold text-white text-base">${item.name}</h5>
+                            <span class="px-2 py-0.5 rounded-full bg-accent/20 text-accent text-[10px] font-bold">+${item.yield}% річних</span>
+                        </div>
+                        <div class="text-xs text-gray-400">Інвестовано: <span class="text-white font-semibold">${item.investedAmount.toLocaleString('uk-UA')} ₴</span> • Дата: ${item.date}</div>
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                        <div class="text-right">
+                            <div class="text-sm font-black text-accent">${(item.investedAmount * 1.05).toLocaleString('uk-UA')} ₴</div>
+                            <div class="text-[10px] text-emerald-400 font-medium">Очікуваний прибуток</div>
+                        </div>
+                        <button onclick="openSellModal(${index})" class="px-3 py-2 rounded-xl bg-secondary/20 hover:bg-secondary/30 text-secondary text-xs font-bold transition-all">Продати</button>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+            lucide.createIcons();
+        }
+
+        // Рендер історії транзакцій
+        function renderHistoryList() {
+            const container = document.getElementById('user-history-list');
+            container.innerHTML = '';
+
+            appState.history.forEach(tx => {
+                let badgeColor = 'text-accent bg-accent/10';
+                let sign = '+';
+                if (tx.type === 'invest') {
+                    badgeColor = 'text-rose-400 bg-rose-500/10';
+                    sign = '-';
+                }
+
+                const el = document.createElement('div');
+                el.className = 'p-3.5 rounded-xl bg-cardBg border border-borderCol flex items-center justify-between text-sm';
+                el.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-lg ${badgeColor} flex items-center justify-center font-bold">
+                            ${tx.type === 'deposit' ? '↓' : tx.type === 'invest' ? '↗' : '↑'}
+                        </div>
+                        <div>
+                            <div class="font-semibold text-white text-xs">${tx.title}</div>
+                            <div class="text-[10px] text-gray-400">${tx.date}</div>
+                        </div>
+                    </div>
+                    <div class="font-bold ${sign === '+' ? 'text-accent' : 'text-gray-200'} text-xs">
+                        ${sign}${tx.amount.toLocaleString('uk-UA')} ₴
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // Експорт портфеля в JSON
+        function exportPortfolioJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "spivvlasnyk_portfolio.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast('Портфель успішно експортовано у форматі JSON!', 'success');
+        }
+
+        // Toast сповіщення
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderColor = type === 'success' ? 'border-accent/40 bg-cardBg/95 text-white' : 'border-rose-500/40 bg-cardBg/95 text-white';
+            const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+            const iconColor = type === 'success' ? 'text-accent' : 'text-rose-400';
+
+            toast.className = `pointer-events-auto flex items-center space-x-3 px-4 py-3 rounded-2xl glass border ${borderColor} shadow-2xl transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${icon}" class="w-5 h-5 ${iconColor} flex-shrink-0"></i>
+                <span class="text-xs font-semibold">${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Калькулятор та графік Chart.js
+        function initCalculatorChart() {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            growthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Старт', 'Рік 1', 'Рік 2', 'Рік 3'],
+                    datasets: [{
+                        label: 'Капітал (₴)',
+                        data: [100000, 122500, 150062, 184200],
+                        borderColor: '#A3E635',
+                        backgroundColor: 'rgba(163, 230, 53, 0.08)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#A3E635',
+                        pointBorderColor: '#090D0C',
+                        pointBorderWidth: 2,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#121F1C',
+                            titleColor: '#A3E635',
+                            bodyColor: '#FFFFFF',
+                            borderColor: '#1E332E',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(30, 51, 46, 0.3)' },
+                            ticks: { color: '#9CA3AF', font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(30, 51, 46, 0.3)' },
+                            ticks: { color: '#9CA3AF', font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+            updateCalculator();
+        }
+
+        function updateCalculatorFromSelect() {
+            const select = document.getElementById('calc-fund-select');
+            updateCalculator();
+        }
+
+        function updateCalculator() {
+            const amount = parseFloat(document.getElementById('calc-amount').value);
+            const years = parseInt(document.getElementById('calc-years').value);
+            const yieldRate = parseFloat(document.getElementById('calc-fund-select').value);
+            const reinvest = document.getElementById('calc-reinvest').checked;
+
+            document.getElementById('calc-amount-val').textContent = amount.toLocaleString('uk-UA') + ' ₴';
+            document.getElementById('calc-years-val').textContent = years + (years === 1 ? ' рік' : years < 5 ? ' роки' : ' років');
+
+            let total = amount;
+            let labels = ['Старт'];
+            let dataPoints = [amount];
+
+            for (let i = 1; i <= years; i++) {
+                if (reinvest) {
+                    total = total * (1 + yieldRate / 100);
+                } else {
+                    total += amount * (yieldRate / 100);
+                }
+                labels.push(`Рік ${i}`);
+                dataPoints.push(Math.round(total));
+            }
+
+            const profit = Math.round(total - amount);
+            const monthlyIncome = Math.round((total * (yieldRate / 100)) / 12);
+
+            document.getElementById('res-total').textContent = Math.round(total).toLocaleString('uk-UA') + ' ₴';
+            document.getElementById('res-profit').textContent = '+' + profit.toLocaleString('uk-UA') + ' ₴';
+            document.getElementById('res-monthly').textContent = monthlyIncome.toLocaleString('uk-UA') + ' ₴';
+
+            if (growthChartInstance) {
+                growthChartInstance.data.labels = labels;
+                growthChartInstance.data.datasets[0].data = dataPoints;
+                growthChartInstance.update();
+            }
+        }
+    </script>
+</body>
+</html>
